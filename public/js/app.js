@@ -133,6 +133,16 @@ const createActionButton = (className, action, text) => {
   return btn;
 };
 
+// Lab Challenge: tugas belum selesai dan sudah lewat tenggat
+const isOverdue = (task) => {
+  if (task.is_done || !task.due_date) return false;
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const today = `${now.getFullYear()}-${month}-${day}`; // tanggal lokal
+  return task.due_date < today;
+};
+
 const renderTasks = (tasks) => {
   if (tasks.length === 0) {
     setViewState('empty', 'Tidak ada tugas pada filter atau kata kunci ini.');
@@ -163,6 +173,10 @@ const renderTasks = (tasks) => {
     );
     if (task.due_date) {
       meta.appendChild(createEl('span', 'pill', `Tenggat: ${task.due_date}`));
+    }
+        if (isOverdue(task)) {
+      li.classList.add('is-late');
+      meta.appendChild(createEl('span', 'pill pill-high', 'Terlambat'));
     }
     info.append(titleEl, meta);
     left.append(checkbox, info);
